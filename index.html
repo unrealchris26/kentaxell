@@ -857,6 +857,22 @@
   </div>
 </div>
 
+<!-- ══════════ FORM CONFIRMATION ══════════
+     Shown by main.js after a successful submit. Native <dialog> gives the
+     focus trap, Esc to close and screen-reader announcement for free.
+     Title and text are filled in per form. -->
+<dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <button class="confirm__x" type="button" aria-label="Close" data-close>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <span class="confirm__mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </span>
+  <h2 class="confirm__title" id="confirmTitle"></h2>
+  <p class="confirm__text" id="confirmText"></p>
+  <button class="btn btn--gold confirm__ok" type="button" data-close autofocus>Done</button>
+</dialog>
+
 <script src="assets/js/main.js" defer></script>
 <script>
 function openVideoModal() {

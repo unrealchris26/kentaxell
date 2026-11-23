@@ -1143,6 +1143,52 @@ p:last-child{ margin-bottom:0 }
   width:24px; height:24px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round;
 }
 
+/* ═══════════ FORM CONFIRMATION ═══════════ */
+.confirm{
+  width:min(440px, calc(100vw - 32px));
+  margin:auto; padding:clamp(34px,5vw,46px) clamp(24px,5vw,40px) clamp(28px,4vw,36px);
+  background:var(--ink-3); color:var(--cream);
+  border:1px solid var(--line-gold); border-radius:8px;
+  box-shadow:0 30px 70px -20px rgba(0,0,0,.9);
+  text-align:center;
+}
+.confirm[open]{ animation:confirmIn .42s var(--ease) both }
+.confirm::backdrop{ background:rgba(11,18,14,.82); backdrop-filter:blur(4px) }
+.confirm[open]::backdrop{ animation:fadeIn .3s var(--ease) both }
+@keyframes confirmIn{ from{ opacity:0; transform:translateY(14px) scale(.97) } to{ opacity:1; transform:none } }
+@keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
+/* The page behind must not scroll while the dialog is up. */
+html:has(.confirm[open]){ overflow:hidden }
+
+.confirm__x{
+  position:absolute; top:10px; right:10px;
+  width:40px; height:40px; display:grid; place-items:center;
+  border-radius:var(--r); color:var(--cream-70);
+  transition:background-color .2s var(--ease), color .2s var(--ease);
+}
+.confirm__x:hover{ background:rgba(244,239,228,.08); color:var(--cream) }
+.confirm__x svg{ width:20px; height:20px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round }
+
+.confirm__mark{
+  display:grid; place-items:center;
+  width:58px; height:58px; margin:0 auto 20px;
+  border-radius:50%; border:1px solid var(--line-gold);
+  background:rgba(217,169,75,.08); color:var(--gold);
+}
+.confirm__mark svg{ width:26px; height:26px; stroke:currentColor; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.confirm[open] .confirm__mark path{
+  stroke-dasharray:24; stroke-dashoffset:24;
+  animation:confirmTick .5s .22s var(--ease) forwards;
+}
+@keyframes confirmTick{ to{ stroke-dashoffset:0 } }
+
+.confirm__title{ font-size:clamp(24px,3vw,30px); line-height:1.15 }
+.confirm__title strong{ font-weight:800; letter-spacing:-.014em }
+.confirm__text{ margin:14px auto 26px; max-width:34ch; color:var(--cream-70); font-size:15px; line-height:1.6 }
+.confirm__ok{ min-width:150px }
+.confirm__ok:focus-visible,
+.confirm__x:focus-visible{ outline:2px solid var(--gold-lite); outline-offset:3px }
+
 /* ═══════════ REDUCED MOTION ═══════════ */
 @media (prefers-reduced-motion: reduce){
   html{ scroll-behavior:auto }

@@ -176,6 +176,31 @@
     });
   };
 
+  /* Success confirmation as a modal. Returns false when it cannot be shown
+     (no <dialog> support, or the markup is missing) so the caller can fall
+     back to the inline message instead of saying nothing. */
+  var dialog = document.getElementById('confirmDialog');
+  var confirmed = function (titleHtml, text) {
+    if (!dialog || typeof dialog.showModal !== 'function') return false;
+    document.getElementById('confirmTitle').innerHTML = titleHtml;
+    document.getElementById('confirmText').textContent = text;
+    if (!dialog.open) dialog.showModal();
+    return true;
+  };
+  if (dialog) {
+    dialog.addEventListener('click', function (e) {
+      /* data-close buttons, or a click on the backdrop (which targets the
+         <dialog> itself, outside its padded content box). */
+      if (e.target.closest('[data-close]')) return dialog.close();
+      if (e.target === dialog) {
+        var r = dialog.getBoundingClientRect();
+        var inside = e.clientX >= r.left && e.clientX <= r.right &&
+                     e.clientY >= r.top && e.clientY <= r.bottom;
+        if (!inside) dialog.close();
+      }
+    });
+  }
+
   var wireForm = function (formSel, msgId, onValid) {
     var form = document.querySelector(formSel);
     var msg = document.getElementById(msgId);
@@ -218,7 +243,11 @@
 
     send(data).then(function () {
       input.value = '';
-      say('Thank you — you are on the list.', true);
+      msg.classList.remove('show');
+      if (!confirmed('You are <strong>on the list</strong>',
+          'Thank you for subscribing. The next behind-the-scenes note from Kent will land in your inbox.')) {
+        say('Thank you — you are on the list.', true);
+      }
     }).catch(function () {
       say('Something went wrong. Please email kentaxell@gmail.com.', false);
     }).then(function () { lock(false); });
@@ -238,9 +267,15 @@
     lock(true);
     say('Sending…', true);
 
+    var first = name.value.trim().split(/\s+/)[0];
+
     send(data).then(function () {
       form.reset();
-      say('Enquiry received — Kent will reply within one business day.', true);
+      msg.classList.remove('show');
+      if (!confirmed('Enquiry <strong>received</strong>',
+          'Thank you, ' + first + '. Kent will reply personally within one business day. Keep an eye on your inbox, and your spam folder just in case.')) {
+        say('Enquiry received — Kent will reply within one business day.', true);
+      }
     }).catch(function () {
       say('Something went wrong. Please email kentaxell@gmail.com.', false);
     }).then(function () { lock(false); });

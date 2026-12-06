@@ -62,6 +62,44 @@ const splitName = (full) => {
   return { firstName: parts.shift(), lastName: parts.join(' ') || undefined };
 };
 
+/* ── Bot screening ──────────────────────────────────────────────────────
+   Cheap, invisible checks. Each returns a reason string when the request
+   looks automated, or null. A flagged request gets the same 200 a real one
+   does, so a bot never learns which check caught it; the reason is logged
+   (Vercel → Logs, filter "lead: dropped") so false positives can be seen.
+
+   They stop scripted and low-effort spam. A bot driving a real browser can
+   pass them all; that is what a CAPTCHA (e.g. Turnstile) is for.         */
+const MIN_FILL_MS = 2500;   // no human loads the page and fills a form faster
+const HAS_URL = /(https?:\/\/|www\.)\S/i;
+const ALL_URLS = /(https?:\/\/|www\.)\S+/gi;
+
+const botReason = (req, d) => {
+  if (clean(d.company)) return 'honeypot';
+
+  /* Browsers always send Origin on a fetch POST, and it is this site. A
+     missing or foreign Origin means a script posting directly. Comparing to
+     Host (not a fixed domain) keeps preview deploys and localhost working. */
+  const origin = req.headers.get('origin');
+  let originHost = null;
+  try { originHost = origin && new URL(origin).host; } catch { /* bad header */ }
+  if (!originHost || originHost !== req.headers.get('host')) return 'origin';
+
+  /* main.js stamps how long the page was open. Missing = the script never
+     ran (a direct POST); tiny = filled in by a machine. */
+  const elapsed = Number(d.elapsed);
+  if (!Number.isFinite(elapsed)) return 'no-js';
+  if (elapsed < MIN_FILL_MS) return 'too-fast';
+
+  /* Link spam. A real name never contains a URL or markup; a real enquiry
+     rarely carries more than a couple of links. */
+  const name = clean(d.name) || '';
+  if (name.length > 100 || HAS_URL.test(name) || /[<>]/.test(name)) return 'name';
+  if (((clean(d.message) || '').match(ALL_URLS) || []).length > 2) return 'links';
+
+  return null;
+};
+
 /* Web-standard handler: Vercel routes POST /api/lead here; any other method
    gets an automatic 405. */
 export async function POST(req) {
@@ -79,9 +117,13 @@ export async function POST(req) {
     return json({ error: 'invalid json' }, 400);
   }
 
-  /* Honeypot. Bots fill every field they find, so a value here means a bot.
-     Answer 200 so it never learns the difference. */
-  if (clean(d.company)) return json({ ok: true });
+  if (!d || typeof d !== 'object') return json({ error: 'invalid json' }, 400);
+
+  const bot = botReason(req, d);
+  if (bot) {
+    console.warn('lead: dropped', bot, req.headers.get('user-agent') || '-');
+    return json({ ok: true });
+  }
 
   const email = clean(d.email);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {

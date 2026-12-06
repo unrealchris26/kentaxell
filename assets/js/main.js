@@ -139,12 +139,16 @@
      Both POST JSON to the serverless handler, which talks to GoHighLevel.
      See api/lead.mjs (a Vercel Function). Change ENDPOINT if you host elsewhere. */
   var ENDPOINT = '/api/lead';
+  /* Sent with every submission as `elapsed`. The handler treats a missing or
+     implausibly small value as a bot (see botReason in api/lead.mjs). */
+  var LOADED_AT = Date.now();
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   var collect = function (form) {
     var out = {};
     new FormData(form).forEach(function (v, k) { out[k] = v; });
     out.page = window.location.pathname;
+    out.elapsed = Date.now() - LOADED_AT;
 
     /* The phone field is a country-code <select> plus a national number.
        Join them into one E.164 value, because that is what the handler and

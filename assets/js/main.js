@@ -218,6 +218,8 @@
       msg.classList.add('show');
       if (ok) window.setTimeout(function () { msg.classList.remove('show'); }, 5000);
     };
+    /* Hide the inline line, e.g. "Sending…" once the dialog takes over. */
+    say.clear = function () { msg.classList.remove('show'); };
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -245,16 +247,21 @@
     lock(true);
     say('Adding you…', true);
 
+    /* Success and failure are separate handlers (not .then().catch()), so a
+       problem while showing the confirmation can never be reported to the
+       visitor as a failed submission when the lead was in fact received. */
     send(data).then(function () {
+      lock(false);
       input.value = '';
-      msg.classList.remove('show');
+      say.clear();
       if (!confirmed('You are <strong>on the list</strong>',
           'Thank you for subscribing. The next behind-the-scenes note from Kent will land in your inbox.')) {
         say('Thank you — you are on the list.', true);
       }
-    }).catch(function () {
+    }, function () {
+      lock(false);
       say('Something went wrong. Please email kentaxell@gmail.com.', false);
-    }).then(function () { lock(false); });
+    });
   });
 
   /* booking enquiry */
@@ -274,15 +281,17 @@
     var first = name.value.trim().split(/\s+/)[0];
 
     send(data).then(function () {
+      lock(false);
       form.reset();
-      msg.classList.remove('show');
+      say.clear();
       if (!confirmed('Enquiry <strong>received</strong>',
           'Thank you, ' + first + '. Kent will reply personally within one business day. Keep an eye on your inbox, and your spam folder just in case.')) {
         say('Enquiry received — Kent will reply within one business day.', true);
       }
-    }).catch(function () {
+    }, function () {
+      lock(false);
       say('Something went wrong. Please email kentaxell@gmail.com.', false);
-    }).then(function () { lock(false); });
+    });
   });
 
   /* ── footer year ─────────────────────────── */

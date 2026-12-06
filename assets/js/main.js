@@ -521,8 +521,13 @@
   var lb = document.getElementById('lightbox');
   var shots = [].slice.call(document.querySelectorAll('.grid6__open'));
   if (lb && shots.length && typeof lb.showModal === 'function') (function () {
-    var img = lb.querySelector('.lightbox__img');
     var cap = lb.querySelector('.lightbox__cap');
+    /* Created here rather than in the HTML so the page never carries an
+       <img> without a src. */
+    var img = document.createElement('img');
+    img.className = 'lightbox__img';
+    img.alt = '';
+    cap.parentNode.insertBefore(img, cap);
     var count = lb.querySelector('.lightbox__count');
     var idx = 0;
 

@@ -865,8 +865,21 @@
   <button class="confirm__x" type="button" aria-label="Close" data-close>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
   </button>
-  <span class="confirm__mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  <!-- A playing card dealt face-down, turned over to reveal the tick, with a
+       small burst of sparks at the reveal. Decorative only. -->
+  <span class="confirm__card" aria-hidden="true">
+    <span class="confirm__sparks">
+      <i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i>
+      <i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i>
+    </span>
+    <span class="confirm__flip">
+      <span class="confirm__face confirm__face--back">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5l2.1 6.4 6.4 2.1-6.4 2.1L12 20.5l-2.1-6.4L3.5 12l6.4-2.1z"/></svg>
+      </span>
+      <span class="confirm__face confirm__face--front">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+    </span>
   </span>
   <h2 class="confirm__title" id="confirmTitle"></h2>
   <p class="confirm__text" id="confirmText"></p>

@@ -662,54 +662,57 @@
         <label for="bPhone">Phone <span>(optional)</span></label>
         <div class="phonewrap">
           <label class="sr-only" for="bPhoneCC">Country dialling code</label>
+          <span class="cc">
+            <span class="cc__show" id="bPhoneCCShow" aria-hidden="true"><b>US</b> +1</span>
           <select id="bPhoneCC" name="phoneCountry" autocomplete="tel-country-code">
-            <option value="+1" selected>+1 United States</option>
-            <option value="+1"None>+1 Canada</option>
-            <option value="+44"None>+44 United Kingdom</option>
-            <option value="+61"None>+61 Australia</option>
-            <option value="+353"None>+353 Ireland</option>
-            <option value="+64"None>+64 New Zealand</option>
-            <option value="+49"None>+49 Germany</option>
-            <option value="+33"None>+33 France</option>
-            <option value="+34"None>+34 Spain</option>
-            <option value="+39"None>+39 Italy</option>
-            <option value="+31"None>+31 Netherlands</option>
-            <option value="+32"None>+32 Belgium</option>
-            <option value="+41"None>+41 Switzerland</option>
-            <option value="+43"None>+43 Austria</option>
-            <option value="+46"None>+46 Sweden</option>
-            <option value="+47"None>+47 Norway</option>
-            <option value="+45"None>+45 Denmark</option>
-            <option value="+358"None>+358 Finland</option>
-            <option value="+48"None>+48 Poland</option>
-            <option value="+351"None>+351 Portugal</option>
-            <option value="+420"None>+420 Czechia</option>
-            <option value="+30"None>+30 Greece</option>
-            <option value="+90"None>+90 Turkey</option>
-            <option value="+52"None>+52 Mexico</option>
-            <option value="+55"None>+55 Brazil</option>
-            <option value="+54"None>+54 Argentina</option>
-            <option value="+56"None>+56 Chile</option>
-            <option value="+57"None>+57 Colombia</option>
-            <option value="+81"None>+81 Japan</option>
-            <option value="+86"None>+86 China</option>
-            <option value="+852"None>+852 Hong Kong</option>
-            <option value="+65"None>+65 Singapore</option>
-            <option value="+82"None>+82 South Korea</option>
-            <option value="+91"None>+91 India</option>
-            <option value="+63"None>+63 Philippines</option>
-            <option value="+62"None>+62 Indonesia</option>
-            <option value="+60"None>+60 Malaysia</option>
-            <option value="+66"None>+66 Thailand</option>
-            <option value="+84"None>+84 Vietnam</option>
-            <option value="+972"None>+972 Israel</option>
-            <option value="+971"None>+971 United Arab Emirates</option>
-            <option value="+966"None>+966 Saudi Arabia</option>
-            <option value="+974"None>+974 Qatar</option>
-            <option value="+27"None>+27 South Africa</option>
-            <option value="+234"None>+234 Nigeria</option>
-            <option value="+254"None>+254 Kenya</option>
+            <option value="+54" data-iso="AR">Argentina (+54)</option>
+            <option value="+61" data-iso="AU">Australia (+61)</option>
+            <option value="+43" data-iso="AT">Austria (+43)</option>
+            <option value="+32" data-iso="BE">Belgium (+32)</option>
+            <option value="+55" data-iso="BR">Brazil (+55)</option>
+            <option value="+1" data-iso="CA">Canada (+1)</option>
+            <option value="+56" data-iso="CL">Chile (+56)</option>
+            <option value="+86" data-iso="CN">China (+86)</option>
+            <option value="+57" data-iso="CO">Colombia (+57)</option>
+            <option value="+420" data-iso="CZ">Czechia (+420)</option>
+            <option value="+45" data-iso="DK">Denmark (+45)</option>
+            <option value="+358" data-iso="FI">Finland (+358)</option>
+            <option value="+33" data-iso="FR">France (+33)</option>
+            <option value="+49" data-iso="DE">Germany (+49)</option>
+            <option value="+30" data-iso="GR">Greece (+30)</option>
+            <option value="+852" data-iso="HK">Hong Kong (+852)</option>
+            <option value="+91" data-iso="IN">India (+91)</option>
+            <option value="+62" data-iso="ID">Indonesia (+62)</option>
+            <option value="+353" data-iso="IE">Ireland (+353)</option>
+            <option value="+972" data-iso="IL">Israel (+972)</option>
+            <option value="+39" data-iso="IT">Italy (+39)</option>
+            <option value="+81" data-iso="JP">Japan (+81)</option>
+            <option value="+254" data-iso="KE">Kenya (+254)</option>
+            <option value="+60" data-iso="MY">Malaysia (+60)</option>
+            <option value="+52" data-iso="MX">Mexico (+52)</option>
+            <option value="+31" data-iso="NL">Netherlands (+31)</option>
+            <option value="+64" data-iso="NZ">New Zealand (+64)</option>
+            <option value="+234" data-iso="NG">Nigeria (+234)</option>
+            <option value="+47" data-iso="NO">Norway (+47)</option>
+            <option value="+63" data-iso="PH">Philippines (+63)</option>
+            <option value="+48" data-iso="PL">Poland (+48)</option>
+            <option value="+351" data-iso="PT">Portugal (+351)</option>
+            <option value="+974" data-iso="QA">Qatar (+974)</option>
+            <option value="+966" data-iso="SA">Saudi Arabia (+966)</option>
+            <option value="+65" data-iso="SG">Singapore (+65)</option>
+            <option value="+27" data-iso="ZA">South Africa (+27)</option>
+            <option value="+82" data-iso="KR">South Korea (+82)</option>
+            <option value="+34" data-iso="ES">Spain (+34)</option>
+            <option value="+46" data-iso="SE">Sweden (+46)</option>
+            <option value="+41" data-iso="CH">Switzerland (+41)</option>
+            <option value="+66" data-iso="TH">Thailand (+66)</option>
+            <option value="+90" data-iso="TR">Turkey (+90)</option>
+            <option value="+971" data-iso="AE">United Arab Emirates (+971)</option>
+            <option value="+44" data-iso="GB">United Kingdom (+44)</option>
+            <option value="+1" data-iso="US" selected>United States (+1)</option>
+            <option value="+84" data-iso="VN">Vietnam (+84)</option>
           </select>
+          </span>
           <input id="bPhone" name="phoneNumber" type="tel" inputmode="tel"
                  autocomplete="tel-national" placeholder="702 000 0000">
         </div>

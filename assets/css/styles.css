@@ -924,17 +924,24 @@ p:last-child{ margin-bottom:0 }
 
 /* ── phone: country code + national number as one joined control ── */
 .phonewrap{ display:flex; min-width:0 }
+/* Options read "Philippines (+63)" so the browser's own type-to-select
+   jumps by country name, open or closed. Collapsed, that would not fit, so
+   the select's own text is made transparent and .cc__show (kept in sync by
+   main.js) draws a compact "PH +63" in its place. */
+.cc{ position:relative; flex:0 0 auto; display:flex }
 .phonewrap select{
-  flex:0 0 auto;
-  width:auto;
-  max-width:132px;
+  width:112px;
   padding-right:34px;                 /* room for the arrow */
   border-radius:var(--r) 0 0 var(--r);
   border-right-color:transparent;     /* the two controls share one seam */
-  /* Only the dialling code is shown once collapsed — the country name would
-     not fit, and the code is the part that matters. */
-  text-overflow:ellipsis;
+  color:transparent;
 }
+.cc__show{
+  position:absolute; left:16px; top:50%; transform:translateY(-50%); z-index:2;
+  pointer-events:none; white-space:nowrap;
+  font-size:14.5px; color:var(--cream); font-variant-numeric:tabular-nums;
+}
+.cc__show b{ font-weight:600; color:var(--cream-55); margin-right:3px; letter-spacing:.04em }
 .phonewrap input{
   flex:1 1 auto;
   min-width:0;
@@ -950,6 +957,87 @@ p:last-child{ margin-bottom:0 }
 }
 .field input:user-invalid,
 .field textarea:user-invalid{ border-color:#C9736B }
+
+/* ── event date ──────────────────────────────────────────────────────────
+   Native control everywhere, so typing a date and phone pickers still work.
+   color-scheme:dark turns the browser's own picker dark (phones, Firefox);
+   the indicator is swapped for a gold calendar. On desktop Chrome/Edge/
+   Safari main.js adds .has-cal and a branded calendar replaces the native
+   pop-up (.datebtn + .cal below). */
+.field input[type="date"]{ color-scheme:dark; accent-color:var(--gold); min-height:50px }
+.field input[type="date"].is-empty::-webkit-datetime-edit{ color:var(--cream-40) }
+.field input[type="date"]::-webkit-calendar-picker-indicator{
+  width:18px; height:18px; padding:4px; margin-right:-4px; border-radius:var(--r);
+  cursor:pointer; opacity:1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D9A94B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+.field input[type="date"]::-webkit-calendar-picker-indicator:hover{ background-color:rgba(244,239,228,.08) }
+
+.datewrap{ position:relative; display:block }
+.datewrap.has-cal input{ padding-right:50px }
+.datewrap.has-cal input::-webkit-calendar-picker-indicator{ display:none }
+.datebtn{
+  position:absolute; right:7px; top:50%; transform:translateY(-50%);
+  width:36px; height:36px; display:grid; place-items:center;
+  border-radius:var(--r); color:var(--gold);
+  transition:background-color .2s var(--ease), color .2s var(--ease);
+}
+.datebtn:hover,
+.datebtn[aria-expanded="true"]{ background:rgba(244,239,228,.08); color:var(--gold-lite) }
+.datebtn:focus-visible{ outline:2px solid var(--gold-lite); outline-offset:1px }
+.datebtn svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+
+.cal{
+  position:absolute; top:calc(100% + 8px); right:0; z-index:30;
+  width:300px; padding:14px 14px 10px;
+  background:var(--ink-3); border:1px solid var(--line-gold); border-radius:8px;
+  box-shadow:0 26px 54px -18px rgba(0,0,0,.92);
+  transform-origin:top right;
+  animation:calIn .18s var(--ease) both;
+}
+.cal[hidden]{ display:none }
+@keyframes calIn{ from{ opacity:0; transform:translateY(-4px) scale(.98) } to{ opacity:1; transform:none } }
+.cal__head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px }
+.cal__title{ margin:0; font-family:var(--f-disp); font-size:15px; font-weight:600; letter-spacing:-.005em; color:var(--cream) }
+.cal__nav{
+  width:34px; height:34px; display:grid; place-items:center;
+  border-radius:var(--r); color:var(--gold);
+  transition:background-color .2s var(--ease), color .2s var(--ease);
+}
+.cal__nav:hover:not(:disabled){ background:rgba(244,239,228,.08); color:var(--gold-lite) }
+.cal__nav:disabled{ opacity:.28; cursor:default }
+.cal__nav svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.cal__grid{ width:100%; border-collapse:collapse; table-layout:fixed }
+.cal__grid th{
+  padding:4px 0 6px; text-align:center;
+  font-family:var(--f-disp); font-size:10.5px; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--cream-55);
+}
+.cal__grid td{ padding:1px; text-align:center }
+.cal__day{
+  width:100%; height:36px; border-radius:var(--r);
+  font-size:13.5px; color:var(--cream); font-variant-numeric:tabular-nums;
+  transition:background-color .15s var(--ease), color .15s var(--ease);
+}
+.cal__day:hover:not(:disabled):not(.is-sel){ background:rgba(244,239,228,.08) }
+.cal__day.is-out{ color:var(--cream-40) }
+.cal__day:disabled{ color:rgba(244,239,228,.2); cursor:default }
+.cal__day.is-today{ box-shadow:inset 0 0 0 1px var(--line-gold); color:var(--gold-lite) }
+.cal__day.is-sel{ background:var(--gold); color:#14100A; font-weight:600; box-shadow:none }
+.cal__day:focus-visible,
+.cal__nav:focus-visible,
+.cal__link:focus-visible{ outline:2px solid var(--gold-lite); outline-offset:1px }
+.cal__foot{
+  display:flex; justify-content:space-between;
+  margin-top:8px; padding-top:8px; border-top:1px solid var(--line);
+}
+.cal__link{
+  padding:7px 8px; border-radius:var(--r);
+  font-family:var(--f-disp); font-size:11px; font-weight:700;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--gold);
+  transition:color .2s var(--ease), background-color .2s var(--ease);
+}
+.cal__link:hover{ color:var(--gold-lite); background:rgba(244,239,228,.06) }
 
 .book__submit{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:4px }
 .book__msg{

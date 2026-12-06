@@ -514,6 +514,81 @@
     });
   })();
 
+  /* ── gallery lightbox ───────────────────────────────────────
+     The gallery links point at the image files, so without JS (or without
+     <dialog>) a click still opens the photo. With them, it opens here:
+     arrows / ← → keys / swipe to move, Esc / ✕ / backdrop click to close. */
+  var lb = document.getElementById('lightbox');
+  var shots = [].slice.call(document.querySelectorAll('.grid6__open'));
+  if (lb && shots.length && typeof lb.showModal === 'function') (function () {
+    var img = lb.querySelector('.lightbox__img');
+    var cap = lb.querySelector('.lightbox__cap');
+    var count = lb.querySelector('.lightbox__count');
+    var idx = 0;
+
+    var show = function (i) {
+      idx = (i + shots.length) % shots.length;       // wraps both ways
+      var thumb = shots[idx].querySelector('img');
+      img.classList.remove('is-in');
+      img.src = shots[idx].getAttribute('href');
+      img.alt = thumb ? thumb.alt : '';
+      cap.textContent = thumb ? thumb.alt : '';
+      count.textContent = (idx + 1) + ' / ' + shots.length;
+      void img.offsetWidth;                          // restart the fade-in
+      img.classList.add('is-in');
+      /* Warm the neighbours so stepping through feels instant. */
+      [idx + 1, idx - 1].forEach(function (j) {
+        new Image().src = shots[(j + shots.length) % shots.length].getAttribute('href');
+      });
+    };
+
+    shots.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(i);
+        lb.showModal();
+      });
+    });
+
+    lb.querySelector('.lightbox__nav--prev').addEventListener('click', function () { show(idx - 1); });
+    lb.querySelector('.lightbox__nav--next').addEventListener('click', function () { show(idx + 1); });
+    /* Every way out (✕, backdrop, Esc) goes through here, then focus returns
+       to the photo last shown so keyboard users land where they left off.
+       Deferred a tick: the browser restores focus to the opener as part of
+       close(), and the page is inert until the dialog has closed. */
+    var closeLb = function () {
+      if (!lb.open) return;
+      lb.close();
+      img.removeAttribute('src');
+      var a = shots[idx];
+      setTimeout(function () { if (a) a.focus({ preventScroll: true }); }, 0);
+    };
+    lb.addEventListener('cancel', function (e) { e.preventDefault(); closeLb(); });   // Esc
+    lb.querySelector('.lightbox__close').addEventListener('click', closeLb);
+
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); }
+    });
+
+    /* A click on the dark area (the <dialog> itself or the figure around the
+       photo, not the photo or a button) closes it. */
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.classList.contains('lightbox__fig')) closeLb();
+    });
+
+    /* Swipe: a mostly-horizontal drag of 45px or more on the photo. */
+    var sx = null, sy = 0;
+    img.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+    img.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1));
+    });
+    img.addEventListener('pointercancel', function () { sx = null; });
+  })();
+
   /* ── footer year ─────────────────────────── */
   var yr = document.getElementById('yr');
   if (yr) yr.textContent = new Date().getFullYear();

@@ -551,15 +551,15 @@
     </header>
 
     <div class="grid6">
-      <figure class="reveal"><img src="assets/img/stage-laughter.jpg" alt="Kent Axell doubled over laughing on stage between two volunteers" loading="lazy"></figure>
-      <figure class="reveal" data-d="2"><img src="assets/img/audience-gasp.jpg" alt="A theatre audience gasping and laughing mid-show" loading="lazy"></figure>
-      <figure class="reveal" data-d="3"><img src="assets/img/corporate-card-reveal.jpg" alt="A guest reacting with astonishment to a card revelation at a corporate holiday party" loading="lazy"></figure>
-      <figure class="reveal"><img src="assets/img/private-fireside.jpg" alt="Kent Axell performing for a seated audience beside a decorated fireplace" loading="lazy"></figure>
-      <figure class="reveal" data-d="2"><img src="assets/img/audience-hands.jpg" alt="Audience members with hands over their mouths in disbelief" loading="lazy"></figure>
-      <figure class="reveal" data-d="3"><img src="assets/img/closeup-highfive.jpg" alt="Kent Axell high-fiving a guest at a gala dinner table" loading="lazy"></figure>
-      <figure class="reveal"><img src="assets/img/staff-holiday.jpg" alt="Kent Axell performing close-up card magic for restaurant staff at a holiday event" loading="lazy"></figure>
-      <figure class="reveal" data-d="2"><img src="assets/img/ovation.jpg" alt="A private dinner audience giving a standing ovation" loading="lazy"></figure>
-      <figure class="reveal" data-d="3"><img src="assets/img/closeup-holiday.jpg" alt="A guest reacting during a holiday party close-up set" loading="lazy"></figure>
+      <figure class="reveal"><a class="grid6__open" href="assets/img/stage-laughter.jpg" aria-label="Enlarge photo: Kent Axell doubled over laughing on stage between two volunteers"><img src="assets/img/stage-laughter.jpg" alt="Kent Axell doubled over laughing on stage between two volunteers" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="2"><a class="grid6__open" href="assets/img/audience-gasp.jpg" aria-label="Enlarge photo: A theatre audience gasping and laughing mid-show"><img src="assets/img/audience-gasp.jpg" alt="A theatre audience gasping and laughing mid-show" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="3"><a class="grid6__open" href="assets/img/corporate-card-reveal.jpg" aria-label="Enlarge photo: A guest reacting with astonishment to a card revelation at a corporate holiday party"><img src="assets/img/corporate-card-reveal.jpg" alt="A guest reacting with astonishment to a card revelation at a corporate holiday party" loading="lazy"></a></figure>
+      <figure class="reveal"><a class="grid6__open" href="assets/img/private-fireside.jpg" aria-label="Enlarge photo: Kent Axell performing for a seated audience beside a decorated fireplace"><img src="assets/img/private-fireside.jpg" alt="Kent Axell performing for a seated audience beside a decorated fireplace" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="2"><a class="grid6__open" href="assets/img/audience-hands.jpg" aria-label="Enlarge photo: Audience members with hands over their mouths in disbelief"><img src="assets/img/audience-hands.jpg" alt="Audience members with hands over their mouths in disbelief" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="3"><a class="grid6__open" href="assets/img/closeup-highfive.jpg" aria-label="Enlarge photo: Kent Axell high-fiving a guest at a gala dinner table"><img src="assets/img/closeup-highfive.jpg" alt="Kent Axell high-fiving a guest at a gala dinner table" loading="lazy"></a></figure>
+      <figure class="reveal"><a class="grid6__open" href="assets/img/staff-holiday.jpg" aria-label="Enlarge photo: Kent Axell performing close-up card magic for restaurant staff at a holiday event"><img src="assets/img/staff-holiday.jpg" alt="Kent Axell performing close-up card magic for restaurant staff at a holiday event" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="2"><a class="grid6__open" href="assets/img/ovation.jpg" aria-label="Enlarge photo: A private dinner audience giving a standing ovation"><img src="assets/img/ovation.jpg" alt="A private dinner audience giving a standing ovation" loading="lazy"></a></figure>
+      <figure class="reveal" data-d="3"><a class="grid6__open" href="assets/img/closeup-holiday.jpg" aria-label="Enlarge photo: A guest reacting during a holiday party close-up set"><img src="assets/img/closeup-holiday.jpg" alt="A guest reacting during a holiday party close-up set" loading="lazy"></a></figure>
     </div>
 
     <div class="ctarow reveal">
@@ -864,6 +864,26 @@
     </video>
   </div>
 </div>
+
+<!-- ══════════ PHOTO LIGHTBOX ══════════
+     Opened by main.js from the gallery links (.grid6__open). Without JS the
+     links simply open the image file. -->
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <button class="lightbox__close" type="button" aria-label="Close photo viewer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <p class="lightbox__count" aria-live="polite"></p>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <figure class="lightbox__fig">
+    <img class="lightbox__img" alt="">
+    <figcaption class="lightbox__cap"></figcaption>
+  </figure>
+  <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</dialog>
 
 <!-- ══════════ FORM CONFIRMATION ══════════
      Shown by main.js after a successful submit. Native <dialog> gives the

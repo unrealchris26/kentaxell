@@ -727,17 +727,21 @@
     <!-- Posts JSON to /api/lead, which upserts the
          contact into GoHighLevel. Wiring lives in assets/js/main.js. -->
     <form class="book__form reveal" data-d="2" novalidate>
-    <!-- Honeypot. Hidden from people and assistive tech; bots fill it,
-         and the handler silently discards anything that has a value. -->
-    <input class="hp" type="text" name="company" tabindex="-1"
+    <!-- Honeypot. Visually hidden (not type="hidden"), out of the tab order
+         and hidden from assistive tech; bots fill it, and the handler
+         silently discards anything that has a value. -->
+    <input class="hp" type="text" name="company_website" tabindex="-1"
            autocomplete="off" aria-hidden="true">
+    <!-- Set by main.js when the form renders; submissions under 3 seconds
+         later are treated as bots. -->
+    <input type="hidden" name="rendered_at" value="">
       <div class="field">
         <label for="bName">Name</label>
-        <input id="bName" name="name" type="text" required autocomplete="name" placeholder="Your name">
+        <input id="bName" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Your name">
       </div>
       <div class="field">
         <label for="bEmail">Email</label>
-        <input id="bEmail" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        <input id="bEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com">
       </div>
       <div class="field field--phone">
         <label for="bPhone">Phone <span>(optional)</span></label>
@@ -794,7 +798,7 @@
             <option value="+84" data-iso="VN">Vietnam (+84)</option>
           </select>
           </span>
-          <input id="bPhone" name="phoneNumber" type="tel" inputmode="tel"
+          <input id="bPhone" name="phoneNumber" type="tel" inputmode="tel" maxlength="24"
                  autocomplete="tel-national" placeholder="702 000 0000">
         </div>
       </div>
@@ -816,7 +820,7 @@
       </div>
       <div class="field field--full">
         <label for="bMsg">About the event</label>
-        <textarea id="bMsg" name="message" rows="4" placeholder="Venue, guest count, timings, anything Kent should know…"></textarea>
+        <textarea id="bMsg" name="message" rows="4" maxlength="3000" placeholder="Venue, guest count, timings, anything Kent should know…"></textarea>
       </div>
 
       <div class="field field--full consent">
@@ -828,6 +832,9 @@
         </p>
       </div>
 
+      <!-- Cloudflare Turnstile renders here (main.js). In interaction-only
+           mode it stays invisible unless Cloudflare needs a click. -->
+      <div class="field--full ts" data-turnstile></div>
       <div class="field field--full book__submit">
         <button class="btn btn--gold" type="submit">Send enquiry</button>
         <p class="book__msg" id="bookMsg" role="status" aria-live="polite"></p>
@@ -845,14 +852,19 @@
       <p class="signup__sub">Occasional notes on new dates, new pieces, and where Kent is performing next.</p>
     </div>
     <form class="signup__form reveal" data-d="2" novalidate>
-    <!-- Honeypot. Hidden from people and assistive tech; bots fill it,
-         and the handler silently discards anything that has a value. -->
-    <input class="hp" type="text" name="company" tabindex="-1"
+    <!-- Honeypot. Visually hidden (not type="hidden"), out of the tab order
+         and hidden from assistive tech; bots fill it, and the handler
+         silently discards anything that has a value. -->
+    <input class="hp" type="text" name="company_website" tabindex="-1"
            autocomplete="off" aria-hidden="true">
+    <!-- Set by main.js when the form renders; submissions under 3 seconds
+         later are treated as bots. -->
+    <input type="hidden" name="rendered_at" value="">
       <label class="sr-only" for="email">Email address</label>
-      <input id="email" type="email" name="email" placeholder="Email address" required autocomplete="email">
+      <input id="email" type="email" name="email" placeholder="Email address" required maxlength="254" autocomplete="email">
       <button class="btn btn--gold" type="submit">Join the list</button>
       <p class="signup__msg" id="signupMsg" role="status" aria-live="polite"></p>
+      <div class="ts" data-turnstile></div>
 
       <!-- This form's ONLY purpose is marketing, so submitting it is itself the
            affirmative act of consent. A separate "I consent to marketing" box next

@@ -1220,6 +1220,15 @@ html:has(.lightbox[open]){ overflow:hidden }
 }
 .cal__link:hover{ color:var(--gold-lite); background:rgba(244,239,228,.06) }
 
+/* Cloudflare Turnstile slot. In interaction-only mode the widget is
+   invisible unless Cloudflare needs a click, so the empty slot pulls up by
+   one grid/flex gap and takes no space; main.js adds .is-shown while a
+   challenge is on screen. */
+.book__form .ts{ margin-top:-16px }
+.signup__form .ts{ flex-basis:100%; margin-top:-10px }
+.ts.is-shown{ margin-top:0 }
+.signup__form .ts.is-shown{ margin-top:30px }   /* clear the absolute msg line */
+
 .book__submit{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:4px }
 .book__msg{
   margin:0; font-size:13px; color:var(--gold-lite);

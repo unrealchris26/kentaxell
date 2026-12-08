@@ -139,16 +139,72 @@
      Both POST JSON to the serverless handler, which talks to GoHighLevel.
      See api/lead.mjs (a Vercel Function). Change ENDPOINT if you host elsewhere. */
   var ENDPOINT = '/api/lead';
-  /* Sent with every submission as `elapsed`. The handler treats a missing or
-     implausibly small value as a bot (see botReason in api/lead.mjs). */
+  /* Each form's hidden rendered_at records when it rendered; submissions
+     send `elapsed` = now − rendered_at (both on this device's clock). The
+     handler treats a missing or under-3-second value as a bot. */
   var LOADED_AT = Date.now();
+  [].forEach.call(document.querySelectorAll('input[name="rendered_at"]'), function (i) {
+    i.value = String(LOADED_AT);
+  });
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* ── Cloudflare Turnstile ─────────────────────────────
+     The site key comes from /api/config (no build step to inject it). With
+     no key configured nothing loads and forms work as before. Widgets use
+     interaction-only appearance: invisible unless Cloudflare needs a click. */
+  var ts = { ready: false, ids: [] };
+  var tsToken = function (form) {
+    if (!ts.ready || form._tsId == null) return '';
+    return window.turnstile.getResponse(form._tsId) || '';
+  };
+  /* A token can take a moment after page load; wait for it (up to ~8s)
+     rather than failing a fast but genuine submission. */
+  var waitForToken = function (form) {
+    return new Promise(function (resolve) {
+      if (!ts.ready) return resolve('');
+      var tries = 0;
+      (function poll() {
+        var t = tsToken(form);
+        if (t || ++tries > 40) return resolve(t);
+        setTimeout(poll, 200);
+      })();
+    });
+  };
+  var tsReset = function (form) {
+    if (ts.ready && form._tsId != null) {
+      try { window.turnstile.reset(form._tsId); } catch (e) { /* widget gone */ }
+    }
+  };
+  fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).then(function (cfg) {
+    if (!cfg || !cfg.turnstileSiteKey) return;
+    window.__tsOnload = function () {
+      [].forEach.call(document.querySelectorAll('[data-turnstile]'), function (el) {
+        var form = el.closest('form');
+        if (!form) return;
+        form._tsId = window.turnstile.render(el, {
+          sitekey: cfg.turnstileSiteKey,
+          appearance: 'interaction-only',
+          action: form.classList.contains('signup__form') ? 'newsletter' : 'booking',
+          'before-interactive-callback': function () { el.classList.add('is-shown'); },
+          'after-interactive-callback': function () { el.classList.remove('is-shown'); }
+        });
+      });
+      ts.ready = true;
+    };
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsOnload';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }).catch(function () { /* no config → no widget; the server decides */ });
 
   var collect = function (form) {
     var out = {};
     new FormData(form).forEach(function (v, k) { out[k] = v; });
     out.page = window.location.pathname;
-    out.elapsed = Date.now() - LOADED_AT;
+    out.elapsed = Date.now() - (Number(out.rendered_at) || LOADED_AT);
+    delete out.rendered_at;
+    /* Turnstile's own hidden input; sent under a clearer name below. */
+    delete out['cf-turnstile-response'];
 
     /* The phone field is a country-code <select> plus a national number.
        Join them into one E.164 value, because that is what the handler and
@@ -175,8 +231,26 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r;
+      if (r.ok) return r;
+      /* Show the handler's own message when it gives one (bad email,
+         failed verification…); otherwise the caller's generic text. */
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        var err = new Error('HTTP ' + r.status);
+        err.userMessage = j && j.message;
+        throw err;
+      });
+    });
+  };
+  var GENERIC_ERR = 'Something went wrong. Please email kentaxell@gmail.com.';
+
+  /* Attach the Turnstile token (waiting briefly if it isn't ready), send,
+     then reset the widget: tokens are single-use, success or not. */
+  var submitLead = function (form, data) {
+    return waitForToken(form).then(function (token) {
+      if (token) data.turnstileToken = token;
+      var p = send(data);
+      p.then(function () { tsReset(form); }, function () { tsReset(form); });
+      return p;
     });
   };
 
@@ -250,7 +324,7 @@
     /* Success and failure are separate handlers (not .then().catch()), so a
        problem while showing the confirmation can never be reported to the
        visitor as a failed submission when the lead was in fact received. */
-    send(data).then(function () {
+    submitLead(form, data).then(function () {
       lock(false);
       input.value = '';
       say.clear();
@@ -258,9 +332,9 @@
           'Thank you for subscribing. The next behind-the-scenes note from Kent will land in your inbox.')) {
         say('Thank you — you are on the list.', true);
       }
-    }, function () {
+    }, function (err) {
       lock(false);
-      say('Something went wrong. Please email kentaxell@gmail.com.', false);
+      say((err && err.userMessage) || GENERIC_ERR, false);
     });
   });
 
@@ -280,7 +354,7 @@
 
     var first = name.value.trim().split(/\s+/)[0];
 
-    send(data).then(function () {
+    submitLead(form, data).then(function () {
       lock(false);
       form.reset();
       say.clear();
@@ -288,9 +362,9 @@
           'Thank you, ' + first + '. Kent will reply personally within one business day. Keep an eye on your inbox, and your spam folder just in case.')) {
         say('Enquiry received — Kent will reply within one business day.', true);
       }
-    }, function () {
+    }, function (err) {
       lock(false);
-      say('Something went wrong. Please email kentaxell@gmail.com.', false);
+      say((err && err.userMessage) || GENERIC_ERR, false);
     });
   });
 

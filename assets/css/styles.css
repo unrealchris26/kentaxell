@@ -730,7 +730,7 @@ p:last-child{ margin-bottom:0 }
    is the link; .fcard__actions sits above it so Ghost Stories' buttons
    stay separate. Hover lift uses `translate`, not `transform`, so it never
    fights the .reveal transform transition. */
-.featured{ background:var(--ink) }
+.featured{ background:var(--ink); border-bottom:1px solid var(--line) }
 .featured .eyebrow{
   margin:0 0 14px;
   font-family:var(--f-disp); font-size:12px; font-weight:600;

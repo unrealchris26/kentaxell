@@ -742,9 +742,10 @@ p:last-child{ margin-bottom:0 }
 }
 
 .featured .fcard{
+  --pad:clamp(22px,2.4vw,30px);
   position:relative;
   display:flex; flex-direction:column;
-  padding:clamp(22px,2.4vw,30px);
+  padding:var(--pad);
   background:var(--ink);
   border:1px solid rgba(244,239,228,.18);
   border-radius:12px;
@@ -757,6 +758,15 @@ p:last-child{ margin-bottom:0 }
 }
 .featured .fcard:hover{ border-color:rgba(244,239,228,.36); translate:0 -2px }
 
+/* YouTube card: thumbnail bleeds to the card edges, under the border */
+.fcard__thumb{
+  display:block; flex:none;
+  width:calc(100% + 2 * var(--pad)); max-width:none; height:auto;
+  aspect-ratio:2/1; object-fit:cover;
+  margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 20px;
+  border-radius:11px 11px 0 0;
+  border-bottom:1px solid rgba(244,239,228,.12);
+}
 .fcard__icon{
   width:30px; height:30px; margin-bottom:18px; flex:none;
   fill:none; stroke:var(--gold); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
@@ -800,7 +810,7 @@ p:last-child{ margin-bottom:0 }
 .fcard__media{ position:relative; min-height:320px; background:var(--ink-2) }
 .fcard__media img,
 .fcard__ph{ position:absolute; inset:0; width:100%; height:100% }
-.fcard__media img{ object-fit:cover }
+.fcard__media img{ object-fit:cover; object-position:50% 30% }
 .fcard__ph{
   display:grid; place-items:center;
   background:var(--ink-3); border-right:1px solid rgba(244,239,228,.10);
